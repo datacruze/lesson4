@@ -18,7 +18,7 @@ tools:
       SELECT id, customer_id, loan_type, origination_date, amount,
              outstanding_balance, terms, monthly_payment, next_payment_date
       FROM loans
-      WHERE customer_id = @customer_id
+      WHERE customer_id = ?
     parameters:
       - name: customer_id
         type: integer
@@ -31,7 +31,7 @@ tools:
     statement: |
       SELECT outstanding_balance
       FROM loans
-      WHERE loan_type = @loan_type
+      WHERE loan_type = ?
     parameters:
       - name: loan_type
         type: string

@@ -14,8 +14,8 @@ tools:
     statement: |
       SELECT balance
       FROM accounts
-      WHERE customer_id = @customer_id
-        AND account_type = @account_type
+      WHERE customer_id = ?
+        AND account_type = ?
     parameters:
       - name: customer_id
         type: integer

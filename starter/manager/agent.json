@@ -1,3 +1,8 @@
+{
+  "name": "Financial Services Manager",
+  "description": "Routes deposit account and loan questions to specialized agents.",
+  "url": "http://localhost:8000/a2a/manager",
+  "version": "1.0.0",
   "defaultInputModes": ["text/plain"],
   "defaultOutputModes": ["text/plain"],
   "capabilities": {
@@ -5,5 +10,19 @@
     "functions": true
   },
   "skills": [
+    {
+      "id": "deposit-account-questions",
+      "name": "Deposit account assistance",
+      "description": "Routes account balance questions to the deposit agent.",
+      "tags": ["deposit", "account", "balance"],
+      "examples": ["What is my current balance on the vacation account?"]
+    },
+    {
+      "id": "loan-questions",
+      "name": "Loan information assistance",
+      "description": "Routes loan balance, terms, payment amount, and due-date questions to the loan agent.",
+      "tags": ["loan", "balance", "payment", "terms"],
+      "examples": ["When is my next auto loan payment due?"]
+    }
   ]
 }
