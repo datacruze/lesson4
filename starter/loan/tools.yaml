@@ -6,12 +6,14 @@ sources:
     database: bank
     user: ${MYSQL_USER}
     password: ${MYSQL_PASSWORD}
+    queryParams:
+      tls: "skip-verify"
 
 tools:
   get-customer-loans:
     kind: mysql-sql
     source: bank
-    description: Get loans for a customer.
+    description: Get the loan details and payment information for a customer.
     statement: |
       SELECT id, customer_id, loan_type, origination_date, amount,
              outstanding_balance, terms, monthly_payment, next_payment_date
@@ -22,30 +24,15 @@ tools:
         type: integer
         description: Customer ID.
 
-  get-customer-accounts:
+  get-loan-balance:
     kind: mysql-sql
     source: bank
-    description: Get accounts for a customer.
+    description: Get the outstanding balance for a named loan type.
     statement: |
-      SELECT id, customer_id, account_type, balance
-      FROM accounts
-      WHERE customer_id = @customer_id
+      SELECT outstanding_balance
+      FROM loans
+      WHERE loan_type = @loan_type
     parameters:
-      - name: customer_id
-        type: integer
-        description: Customer ID.
-
-  get-customer-transactions:
-    kind: mysql-sql
-    source: bank
-    description: Get transactions for a customer.
-    statement: |
-      SELECT t.id, t.account_id, t.transaction_date, t.amount, t.description
-      FROM transactions t
-      JOIN accounts a ON a.id = t.account_id
-      WHERE a.customer_id = @customer_id
-      ORDER BY t.transaction_date DESC
-    parameters:
-      - name: customer_id
-        type: integer
-        description: Customer ID.
+      - name: loan_type
+        type: string
+        description: Loan type, such as auto or personal.

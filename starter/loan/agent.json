@@ -1,4 +1,8 @@
 {
+  "name": "Loan Information Agent",
+  "description": "Answers questions about loans, outstanding balances, and payment details.",
+  "url": "http://localhost:8000/a2a/loan",
+  "version": "1.0.0",
   "defaultInputModes": ["text/plain"],
   "defaultOutputModes": ["text/plain"],
   "capabilities": {
@@ -6,5 +10,19 @@
     "functions": true
   },
   "skills": [
+    {
+      "id": "get-loan-balance",
+      "name": "Get loan balance",
+      "description": "Retrieves the outstanding balance for a named loan type, such as personal or auto.",
+      "tags": ["loan", "balance", "outstanding balance"],
+      "examples": ["What is the balance on my personal account?"]
+    },
+    {
+      "id": "get-customer-loans",
+      "name": "Get loan details",
+      "description": "Provides loan amounts, terms, monthly payments, and next payment dates for a customer.",
+      "tags": ["loan", "payment", "terms"],
+      "examples": ["When is my next auto loan payment due?"]
+    }
   ]
 }
