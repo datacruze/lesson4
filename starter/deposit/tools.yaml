@@ -7,4 +7,19 @@ sources:
     user: ${MYSQL_USER}
     password: ${MYSQL_PASSWORD}
 tools:
-  # TODO
+  get-account-balance:
+    kind: mysql-sql
+    source: deposit
+    description: Return the balance for a customer's named account.
+    statement: |
+      SELECT balance
+      FROM accounts
+      WHERE customer_id = @customer_id
+        AND account_type = @account_type
+    parameters:
+      - name: customer_id
+        type: integer
+        description: ID of the customer who owns the account.
+      - name: account_type
+        type: string
+        description: Named account type, such as primary or vacation.

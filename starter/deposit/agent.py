@@ -19,13 +19,16 @@ with open(instruction_file_path, "r") as f:
 toolbox_url = os.environ.get("TOOLBOX_URL", "http://127.0.0.1:5000")
 print(f"Connecting to Toolbox at {toolbox_url}")
 db_client = ToolboxSyncClient( toolbox_url )
-tools=[
-  # TODO: Add tools here
-]
+tools = [db_client.load_tool("get-account-balance")]
 
 # Use the Gemini 2.5 Flash model since it performs quickly
 # and handles the processing well.
 model = "gemini-2.5-flash"
 
 # Create our agent
-root_agent = # TODO: create the agent object
+root_agent = Agent(
+  name="deposit_agent",
+  model=model,
+  instruction=instruction,
+  tools=tools,
+)
