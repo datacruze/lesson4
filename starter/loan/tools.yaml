@@ -1,5 +1,5 @@
 sources:
-  loan:
+  bank:
     kind: mysql
     host: ${MYSQL_HOST}
     port: ${MYSQL_PORT:3306}
@@ -8,4 +8,44 @@ sources:
     password: ${MYSQL_PASSWORD}
 
 tools:
-  # TODO
+  get-customer-loans:
+    kind: mysql-sql
+    source: bank
+    description: Get loans for a customer.
+    statement: |
+      SELECT id, customer_id, loan_type, origination_date, amount,
+             outstanding_balance, terms, monthly_payment, next_payment_date
+      FROM loans
+      WHERE customer_id = @customer_id
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID.
+
+  get-customer-accounts:
+    kind: mysql-sql
+    source: bank
+    description: Get accounts for a customer.
+    statement: |
+      SELECT id, customer_id, account_type, balance
+      FROM accounts
+      WHERE customer_id = @customer_id
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID.
+
+  get-customer-transactions:
+    kind: mysql-sql
+    source: bank
+    description: Get transactions for a customer.
+    statement: |
+      SELECT t.id, t.account_id, t.transaction_date, t.amount, t.description
+      FROM transactions t
+      JOIN accounts a ON a.id = t.account_id
+      WHERE a.customer_id = @customer_id
+      ORDER BY t.transaction_date DESC
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID.
