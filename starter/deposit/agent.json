@@ -1,4 +1,8 @@
 {
+  "name": "Deposit Account Agent",
+  "description": "Retrieves balances for a customer's named deposit accounts.",
+  "url": "http://localhost:8000/a2a/deposit",
+  "version": "1.0.0",
   "defaultInputModes": ["text/plain"],
   "defaultOutputModes": ["text/plain"],
   "capabilities": {
@@ -6,5 +10,12 @@
     "functions": true
   },
   "skills": [
+    {
+      "id": "get-account-balance",
+      "name": "Get account balance",
+      "description": "Looks up the balance for a customer's named account, such as primary or vacation, using the customer ID. Requests missing details and does not guess when no unique match is found.",
+      "tags": ["deposit", "account", "balance"],
+      "examples": ["What is the balance of my vacation account?"]
+    }
   ]
 }
