@@ -19,7 +19,10 @@ with open(instruction_file_path, "r") as f:
 toolbox_url = os.environ.get("TOOLBOX_URL", "http://127.0.0.1:5000")
 print(f"Connecting to Toolbox at {toolbox_url}")
 db_client = ToolboxSyncClient( toolbox_url )
-tools = [db_client.load_tool("get-account-balance")]
+tools = [
+  db_client.load_tool("get-account-balance"),
+  db_client.load_tool("check-minimum-balance"),
+]
 
 # Use the Gemini 2.5 Flash model since it performs quickly
 # and handles the processing well.

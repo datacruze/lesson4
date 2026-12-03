@@ -6,3 +6,8 @@ If the customer ID or account type is missing, ask for it before calling the too
 If the tool finds no matching account, say so. If it returns more than one balance,
 ask a clarifying question rather than guessing. Report the balance returned by the
 tool without inventing or changing the amount.
+
+When asked whether the combined balance of all deposit accounts is greater than a
+given amount, use the check-minimum-balance tool. It compares the sum of all account
+balances with the supplied threshold. Report whether the result is true or false;
+do not estimate the total yourself. If the threshold is missing, ask the user for it.

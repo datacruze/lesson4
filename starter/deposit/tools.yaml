@@ -23,3 +23,15 @@ tools:
       - name: account_type
         type: string
         description: Named account type, such as primary or vacation.
+
+  check-minimum-balance:
+    kind: mysql-sql
+    source: deposit
+    description: Return whether the sum of all deposit account balances is greater than a threshold.
+    statement: |
+      SELECT COALESCE(SUM(balance), 0) > ? AS exceeds_minimum_balance
+      FROM accounts
+    parameters:
+      - name: minimum_balance
+        type: float
+        description: The minimum balance threshold to compare against the total.

@@ -1,6 +1,6 @@
 {
   "name": "Deposit Account Agent",
-  "description": "Retrieves balances for a customer's named deposit accounts.",
+  "description": "Retrieves individual deposit account balances and checks total balances against a threshold.",
   "url": "http://localhost:8000/a2a/deposit",
   "version": "1.0.0",
   "defaultInputModes": ["text/plain"],
@@ -16,6 +16,13 @@
       "description": "Looks up the balance for a customer's named account, such as primary or vacation, using the customer ID. Requests missing details and does not guess when no unique match is found.",
       "tags": ["deposit", "account", "balance"],
       "examples": ["What is the balance of my vacation account?"]
+    },
+    {
+      "id": "check-minimum-balance",
+      "name": "Check minimum balance",
+      "description": "Checks whether the sum of all deposit account balances is greater than a supplied numeric threshold.",
+      "tags": ["deposit", "account", "balance", "threshold", "total"],
+      "examples": ["Is the total across all my deposit accounts greater than 6000?"]
     }
   ]
 }
