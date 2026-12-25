@@ -1,9 +1,7 @@
 import json
 import logging
 import os
-from io import BytesIO
 from typing import AsyncGenerator
-from urllib.parse import urlparse
 
 from google.adk.agents import BaseAgent, InvocationContext, LlmAgent, SequentialAgent
 from google.adk.agents.remote_a2a_agent import (
@@ -11,9 +9,7 @@ from google.adk.agents.remote_a2a_agent import (
     RemoteA2aAgent,
 )
 from google.adk.events import Event, EventActions
-from google.cloud import storage
 from google.genai.types import Content, Part
-from pypdf import PdfReader
 from toolbox_core import ToolboxSyncClient
 
 
@@ -29,39 +25,13 @@ def load_instructions(prompt_file: str) -> str:
         return prompt_file_handle.read()
 
 
-def _read_pdf_from_gcs(uri: str) -> str:
-    parsed_uri = urlparse(uri)
-    object_name = parsed_uri.path.lstrip("/")
-    if parsed_uri.scheme != "gs" or not parsed_uri.netloc or not object_name:
-        raise ValueError(f"Expected a gs://bucket/object URI, got {uri!r}")
-
-    content = (
-        storage.Client()
-        .bucket(parsed_uri.netloc)
-        .blob(object_name)
-        .download_as_bytes()
-    )
-    reader = PdfReader(BytesIO(content))
-    text = "\n".join(page.extract_text() or "" for page in reader.pages).strip()
-    if not text:
-        raise ValueError(f"No extractable text found in PDF at {uri}")
-    return text
-
-
-def load_loan_policy_pdf() -> str:
-    """Load the loan eligibility policy PDF from LOAN_POLICY_GCS_URI."""
-    uri = os.environ.get("LOAN_POLICY_GCS_URI")
+def _pdf_part_from_gcs_env(env_var: str) -> Part:
+    uri = os.environ.get(env_var)
     if not uri:
-        raise RuntimeError("LOAN_POLICY_GCS_URI must be configured")
-    return _read_pdf_from_gcs(uri)
-
-
-def load_customer_profile_pdf() -> str:
-    """Load the customer profile PDF from LOAN_PROFILE_GCS_URI."""
-    uri = os.environ.get("LOAN_PROFILE_GCS_URI")
-    if not uri:
-        raise RuntimeError("LOAN_PROFILE_GCS_URI must be configured")
-    return _read_pdf_from_gcs(uri)
+        raise RuntimeError(f"{env_var} must be configured")
+    if not uri.startswith("gs://"):
+        raise ValueError(f"{env_var} must be a gs:// URI")
+    return Part.from_uri(file_uri=uri, mime_type="application/pdf")
 
 
 def _json_state_value(ctx: InvocationContext, key: str) -> dict | None:
@@ -266,14 +236,13 @@ outstanding_balance_agent = LlmAgent(
     output_key="outstanding_balance",
 )
 
-policy_instruction = """Call load_loan_policy_pdf to load the authoritative lending policy. Use the
-loan_request from state to select the applicable policy for both loan type and
-requested amount. The policy's debt-to-equity ratio applies to existing
-outstanding loans plus the new amount requested.
+policy_instruction = """Use the attached loan policy PDF as the authoritative
+lending policy. Use the loan_request from state to select the applicable policy
+for both loan type and requested amount. The policy's debt-to-equity ratio
+applies to existing outstanding loans plus the new amount requested.
 
 Loan request: {loan_request}
-If clarification_needed is true, do not call the document tool and return
-policy_match=false with null criteria.
+If clarification_needed is true, return policy_match=false with null criteria.
 
 Return ONLY JSON with these fields:
 {"policy_match": boolean, "debt_to_equity_ratio": number or null,
@@ -286,7 +255,10 @@ policy_agent = LlmAgent(
     name="policy_agent",
     model=MODEL,
     instruction=policy_instruction,
-    tools=[load_loan_policy_pdf],
+    static_instruction=Content(
+        role="user",
+        parts=[_pdf_part_from_gcs_env("LOAN_POLICY_GCS_URI")],
+    ),
     output_key="loan_policy",
 )
 
@@ -315,7 +287,10 @@ user_profile_agent = LlmAgent(
     name="user_profile_agent",
     model=MODEL,
     instruction=load_instructions("user-profile-base-prompt.txt"),
-    tools=[load_customer_profile_pdf],
+    static_instruction=Content(
+        role="user",
+        parts=[_pdf_part_from_gcs_env("LOAN_PROFILE_GCS_URI")],
+    ),
     output_key="customer_rating",
 )
 
