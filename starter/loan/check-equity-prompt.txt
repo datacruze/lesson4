@@ -1,20 +1,5 @@
-Use the deposit_agent sub-agent via A2A to check whether the customer's combined
-deposit account balances are greater than the minimum deposit balance in the
-current state. Pass customer_id and minimum_deposit_balance exactly as supplied
-in state; do not estimate or substitute values.
-
-If clarification_needed is true, policy_match is false, or
-approval_calculation_error is true, do not call the deposit agent and return
-equity_sufficient=false.
-
-Loan request: {loan_request}
-Policy result: {loan_policy}
-Calculation error: {approval_calculation_error}
-Customer ID: {customer_id}
-Minimum deposit balance: {minimum_deposit_balance}
-
-Return ONLY JSON in this format:
-{"equity_sufficient": true or false}
-Set equity_sufficient to true only when the deposit agent confirms the total is
-greater than the threshold. If the deposit agent cannot make the check, return
-{"equity_sufficient": false}.
+Use check-minimum-balance for customer_id={customer_id} with
+minimum_balance={minimum_deposit_balance}. Is the combined balance of this
+customer's deposit accounts strictly greater than that threshold?
+Reply with only true or false based on the tool result. If the check cannot
+be completed, reply with unavailable. Do not include balances or explanations.

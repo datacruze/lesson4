@@ -9,6 +9,7 @@ from google.adk.agents.remote_a2a_agent import (
     RemoteA2aAgent,
 )
 from google.adk.events import Event, EventActions
+from google.adk.tools import AgentTool, ToolContext
 from google.genai.types import Content, Part
 from toolbox_core import ToolboxSyncClient
 
@@ -135,6 +136,22 @@ class TotalValueAgent(BaseAgent):
         )
 
 
+def _clarification(request: dict | None) -> str | None:
+    if request is None:
+        return "I couldn't confirm the loan details. Please tell me the loan type and amount you'd like to request."
+    amount = _number(request.get("requested_amount"))
+    missing_amount = amount is None or amount <= 0
+    if not request.get("loan_type"):
+        if missing_amount:
+            return "What type of loan and what amount would you like to request?"
+        return "What type of loan would you like to request?"
+    if missing_amount:
+        return "How much would you like to borrow?"
+    if request.get("clarification_needed"):
+        return "Could you clarify the loan type and amount you'd like to request?"
+    return None
+
+
 class LoanDecisionAgent(BaseAgent):
     def __init__(self, name: str):
         super().__init__(name=name)
@@ -149,30 +166,21 @@ class LoanDecisionAgent(BaseAgent):
         equity = _json_state_value(ctx, "equity_check")
         state = ctx.session.state
 
-        if request is None:
-            response = "I couldn't confirm the loan details. Please tell me the loan type and amount you'd like to request."
+        question = _clarification(request)
+        if question:
+            response = question
         else:
-            requested_amount = _number(request.get("requested_amount"))
-            loan_type = request.get("loan_type")
-            if requested_amount is None or requested_amount <= 0 or not loan_type:
-                missing_type = not loan_type
-                missing_amount = requested_amount is None or requested_amount <= 0
-                if missing_type and missing_amount:
-                    response = "What type of loan and what amount would you like to request?"
-                elif missing_type:
-                    response = "What type of loan would you like to request?"
-                else:
-                    response = "How much would you like to borrow?"
-            elif request.get("clarification_needed"):
-                response = "Could you clarify the loan type and amount you'd like to request?"
-            elif (
-                state.get("approval_calculation_error")
-                or not policy
-                or not profile
-                or not balance
-                or not equity
-            ):
-                logger.error("Loan approval workflow did not produce all required results")
+            results = {
+                "loan_policy": policy,
+                "customer_rating": profile,
+                "outstanding_balance": balance,
+                "equity_check": equity,
+            }
+            missing = [key for key, value in results.items() if not value]
+            if state.get("approval_calculation_error"):
+                missing.append("minimum_deposit_balance")
+            if missing:
+                logger.error("Loan review missing or invalid: %s", ", ".join(missing))
                 response = "I’m unable to complete the loan review right now. Please try again later."
             else:
                 rating_order = {
@@ -205,10 +213,13 @@ class LoanDecisionAgent(BaseAgent):
                         "the loan request at this time."
                     )
 
-        state_delta = {"loan_approval_response": response}
+        state_delta = {
+            "loan_approval_response": response,
+            "pending_loan": request if question else None,
+        }
         yield Event(
             author=self.name,
-            content=Content(role="assistant", parts=[Part(text=response)]),
+            content=Content(role="model", parts=[Part(text=response)]),
             turn_complete=True,
             actions=EventActions(state_delta=state_delta),
         )
@@ -276,12 +287,52 @@ deposit_agent = RemoteA2aAgent(
     description="Checks whether the customer's combined deposit balances exceed a threshold.",
     agent_card=f"{deposit_agent_url}{AGENT_CARD_WELL_KNOWN_PATH}",
 )
-check_equity_agent = LlmAgent(
+
+
+class EquityCheckAgent(BaseAgent):
+    """Ask the remote agent a specific question and retain control of the review."""
+
+    deposit_tool: AgentTool
+
+    async def _run_async_impl(
+        self, ctx: InvocationContext
+    ) -> AsyncGenerator[Event, None]:
+        state = ctx.session.state
+        policy = _json_state_value(ctx, "loan_policy") or {}
+        result = None
+        if policy.get("policy_match") is False:
+            # No applicable policy, so no deposit lookup is necessary.
+            result = False
+        elif policy.get("policy_match") is True and not state.get("approval_calculation_error"):
+            request = load_instructions("check-equity-prompt.txt").format(
+                customer_id=state["customer_id"],
+                minimum_deposit_balance=state["minimum_deposit_balance"],
+            )
+            try:
+                reply = await self.deposit_tool.run_async(
+                    args={"request": request}, tool_context=ToolContext(ctx)
+                )
+            except Exception as exc:
+                logger.error("Deposit agent call failed (%s)", type(exc).__name__)
+            else:
+                answer = str(reply).strip().lower().removesuffix(".")
+                if answer in ("true", "false"):
+                    result = answer == "true"
+                else:
+                    logger.error("Deposit agent did not return a boolean")
+
+        # Clear a previous review's result on failure. An unavailable check
+        # must never count as a negative balance check.
+        equity = {"equity_sufficient": result} if result is not None else None
+        yield Event(
+            author=self.name,
+            actions=EventActions(state_delta={"equity_check": equity}),
+        )
+
+
+check_equity_agent = EquityCheckAgent(
     name="check_equity_agent",
-    model=MODEL,
-    instruction=load_instructions("check-equity-prompt.txt"),
-    sub_agents=[deposit_agent],
-    output_key="equity_check",
+    deposit_tool=AgentTool(agent=deposit_agent),
 )
 
 user_profile_agent = LlmAgent(
@@ -295,7 +346,28 @@ user_profile_agent = LlmAgent(
     output_key="customer_rating",
 )
 
-loan_approval_agent = SequentialAgent(
+class LoanApprovalAgent(SequentialAgent):
+    async def _run_async_impl(
+        self, ctx: InvocationContext
+    ) -> AsyncGenerator[Event, None]:
+        # Keep internal outputs in session state while preserving tool events.
+        report = self.sub_agents[-1]
+        for step in self.sub_agents:
+            async for event in step.run_async(ctx):
+                if step is not report and event.content:
+                    parts = [p for p in event.content.parts or [] if p.text is None]
+                    content = event.content.model_copy(update={"parts": parts}) if parts else None
+                    event = event.model_copy(update={"content": content})
+                yield event
+            if step is self.sub_agents[0] and _clarification(
+                _json_state_value(ctx, "loan_request")
+            ):
+                async for event in report.run_async(ctx):
+                    yield event
+                return
+
+
+loan_approval_agent = LoanApprovalAgent(
     name="loan_approval_agent",
     description="Evaluates a loan request using loan history, policy, deposit equity, and customer profile.",
     sub_agents=[

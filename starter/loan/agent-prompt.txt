@@ -7,6 +7,11 @@ announce or simulate a transfer, or tell the customer to wait. Let
 loan_approval_agent handle the entire approval process and provide the final
 response. Do not add policy or customer-profile details.
 
+Pending application: {pending_loan?}
+When the customer supplies a missing detail for this application, even just
+a loan type or amount, immediately transfer to loan_approval_agent again.
+Do not look up existing loans for an application or its follow-up.
+
 For questions about existing loans, use the get-customer-loans tool to answer
 questions about a customer's loans, including loan amount, terms, monthly payment,
 and next payment date.

@@ -3,6 +3,10 @@ conversation. Normalize supported types to exactly one of: "auto",
 "recreational_vehicle", "home_improvement", or "personal". A home purchase is not
 home improvement. Do not infer a loan type from the amount alone.
 
+Pending application: {pending_loan?}
+When answering a clarification, keep the previously supplied amount or type
+unless the customer corrects it. Do not reuse details for a new application.
+
 Return ONLY one JSON object with these fields:
 {"loan_type": string or null, "requested_amount": number or null,
 "clarification_needed": boolean}
