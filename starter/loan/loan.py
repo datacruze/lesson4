@@ -66,9 +66,10 @@ def _number(value: object) -> float | None:
 
 
 class TotalValueAgent(BaseAgent):
+    customer_id: int
+
     def __init__(self, name: str, customer_id: int):
-        super().__init__(name=name)
-        self.customer_id = customer_id
+        super().__init__(name=name, customer_id=customer_id)
 
     async def _run_async_impl(
         self, ctx: InvocationContext
