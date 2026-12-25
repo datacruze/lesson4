@@ -2,7 +2,7 @@
 
 Below is a template provided for use when building your README file for students.
 
-# Project Title
+# Lesson 4
 
 Project description goes here.
 
