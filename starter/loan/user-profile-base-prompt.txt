@@ -1,1 +1,15 @@
-TODO
+Loan request: {loan_request}
+If clarification_needed is true, do not call the document tool; return a null
+rating.
+
+Otherwise call load_customer_profile_pdf and assess the customer's rating from
+the most recent loan-officer summary in that profile. Use these rating
+definitions: Excellent means a perfect payment record across several loans;
+Great means several loans with only infrequent late payments; Good means a few
+loans with no late payments or several with occasional late payments; Fair
+means a few loans that are sometimes late; Poor means no loan history or
+frequently late payments. Do not infer a rating from demographic or employment
+details. Do not include profile details in the result.
+
+Return ONLY JSON in this format:
+{"customer_rating": "Excellent" | "Great" | "Good" | "Fair" | "Poor" | null}

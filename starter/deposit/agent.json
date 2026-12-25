@@ -20,7 +20,7 @@
     {
       "id": "check-minimum-balance",
       "name": "Check minimum balance",
-      "description": "Checks whether the sum of all deposit account balances is greater than a supplied numeric threshold.",
+      "description": "Checks whether the customer's combined deposit account balances are greater than a supplied numeric threshold.",
       "tags": ["deposit", "account", "balance", "threshold", "total"],
       "examples": ["Is the total across all my deposit accounts greater than 6000?"]
     }

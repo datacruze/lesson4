@@ -27,11 +27,15 @@ tools:
   check-minimum-balance:
     kind: mysql-sql
     source: deposit
-    description: Return whether the sum of all deposit account balances is greater than a threshold.
+    description: Return whether the customer's combined deposit account balances are greater than a threshold.
     statement: |
       SELECT COALESCE(SUM(balance), 0) > ? AS exceeds_minimum_balance
       FROM accounts
+      WHERE customer_id = ?
     parameters:
       - name: minimum_balance
         type: float
         description: The minimum balance threshold to compare against the total.
+      - name: customer_id
+        type: integer
+        description: ID of the customer whose deposit balances are checked.

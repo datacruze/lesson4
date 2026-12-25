@@ -1,1 +1,12 @@
-TODO
+Identify the loan purpose/type and the amount the customer is requesting from the
+conversation. Normalize supported types to exactly one of: "auto",
+"recreational_vehicle", "home_improvement", or "personal". A home purchase is not
+home improvement. Do not infer a loan type from the amount alone.
+
+Return ONLY one JSON object with these fields:
+{"loan_type": string or null, "requested_amount": number or null,
+"clarification_needed": boolean}
+
+Set clarification_needed to true when the type or amount is missing or ambiguous.
+Use null for a missing value. Do not ask for customer identity; the application
+workflow uses the authenticated customer profile.

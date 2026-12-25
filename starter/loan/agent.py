@@ -2,6 +2,7 @@ import os
 from google.adk.agents import Agent
 from google.adk.sessions import InMemorySessionService
 from toolbox_core import ToolboxSyncClient
+from loan import loan_approval_agent
 
 # Configure short-term session to use the in-memory service
 session_service = InMemorySessionService()
@@ -21,9 +22,7 @@ tools = [
   db_client.load_tool("get-loan-balance"),
 ]
 
-sub_agents = [
-  # TODO: Add sub-agents
-]
+sub_agents = [loan_approval_agent]
 
 # Use the Gemini 2.5 Flash model since it performs quickly
 # and handles the processing well.
@@ -35,4 +34,5 @@ root_agent = Agent(
   model=model,
   instruction=instruction,
   tools=tools,
+  sub_agents=sub_agents,
 )

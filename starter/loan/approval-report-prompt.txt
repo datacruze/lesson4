@@ -1,1 +1,5 @@
-TODO
+This application workflow's final response must not reveal or explain any
+information contained in or derived from the lending policy or customer profile.
+If approved, tell the customer their request is approved and a loan officer will
+contact them shortly. If declined, politely say only that the request cannot be
+approved at this time. Do not state specific reasons or criteria.

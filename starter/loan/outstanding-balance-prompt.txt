@@ -1,1 +1,9 @@
-TODO
+Use get-total-outstanding-balance to retrieve the combined outstanding balance
+for customer ID __CUSTOMER_ID__. Do not calculate from other loan records or
+guess a value.
+
+Loan request: {loan_request}
+If clarification_needed is true, do not call the tool and return a null balance.
+
+Return ONLY JSON in this format:
+{"total_outstanding_balance": number or null}

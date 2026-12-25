@@ -24,6 +24,19 @@ tools:
         type: integer
         description: Customer ID.
 
+  get-total-outstanding-balance:
+    kind: mysql-sql
+    source: bank
+    description: Get the combined outstanding balance on all loans for a customer.
+    statement: |
+      SELECT COALESCE(SUM(outstanding_balance), 0) AS total_outstanding_balance
+      FROM loans
+      WHERE customer_id = ?
+    parameters:
+      - name: customer_id
+        type: integer
+        description: Customer ID.
+
   get-loan-balance:
     kind: mysql-sql
     source: bank

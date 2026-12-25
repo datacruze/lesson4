@@ -1,0 +1,15 @@
+Call load_loan_policy_pdf to load the authoritative lending policy. Use the
+loan_request from state to select the applicable policy for both loan type and
+requested amount. The policy's debt-to-equity ratio applies to existing
+outstanding loans plus the new amount requested.
+
+Loan request: {loan_request}
+If clarification_needed is true, do not call the document tool and return
+policy_match=false with null criteria.
+
+Return ONLY JSON with these fields:
+{"policy_match": boolean, "debt_to_equity_ratio": number or null,
+"minimum_customer_rating": "Excellent" | "Great" | "Good" | "Fair" | "Poor" | null}
+
+Set policy_match to false and both criteria to null if no policy applies. Do not
+invent criteria, and do not include excerpts or explanations from the policy.

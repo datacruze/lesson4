@@ -1,6 +1,6 @@
 {
   "name": "Loan Information Agent",
-  "description": "Answers questions about loans, outstanding balances, and payment details.",
+  "description": "Answers questions about existing loans and evaluates new loan applications.",
   "url": "http://localhost:8000/a2a/loan",
   "version": "1.0.0",
   "defaultInputModes": ["text/plain"],
@@ -23,6 +23,13 @@
       "description": "Provides loan amounts, terms, monthly payments, and next payment dates for a customer.",
       "tags": ["loan", "payment", "terms"],
       "examples": ["When is my next auto loan payment due?"]
+    },
+    {
+      "id": "loan-approval",
+      "name": "Evaluate loan application",
+      "description": "Evaluates a new loan request using loan history, policy, deposit equity, and customer rating.",
+      "tags": ["loan", "application", "approval"],
+      "examples": ["Can I get a $10,000 auto loan?"]
     }
   ]
 }
