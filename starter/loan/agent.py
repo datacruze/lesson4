@@ -14,7 +14,9 @@ instruction_file_path = os.path.join(script_dir, "agent-prompt.txt")
 with open(instruction_file_path, "r") as f:
   instruction = f.read()
 
-toolbox_url = os.environ.get("TOOLBOX_URL", "http://127.0.0.1:5001")
+toolbox_url = os.environ.get(
+  "LOAN_TOOLBOX_URL", "http://127.0.0.1:5001"
+)
 print(f"Connecting to Toolbox at {toolbox_url}")
 db_client = ToolboxSyncClient(toolbox_url)
 tools = [

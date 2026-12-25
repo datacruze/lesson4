@@ -16,7 +16,9 @@ with open(instruction_file_path, "r") as f:
   instruction = f.read()
 
 # Set up the tools that we will be using for the root agent
-toolbox_url = os.environ.get("TOOLBOX_URL", "http://127.0.0.1:5000")
+toolbox_url = os.environ.get(
+  "DEPOSIT_TOOLBOX_URL", "http://127.0.0.1:5000"
+)
 print(f"Connecting to Toolbox at {toolbox_url}")
 db_client = ToolboxSyncClient( toolbox_url )
 tools = [

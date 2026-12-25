@@ -243,7 +243,9 @@ class LoanDecisionAgent(BaseAgent):
         )
 
 
-toolbox_url = os.environ.get("TOOLBOX_URL", "http://127.0.0.1:5001")
+toolbox_url = os.environ.get(
+    "LOAN_TOOLBOX_URL", "http://127.0.0.1:5001"
+)
 db_client = ToolboxSyncClient(toolbox_url)
 outstanding_balance_tool = db_client.load_tool("get-total-outstanding-balance")
 
