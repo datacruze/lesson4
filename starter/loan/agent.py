@@ -2,7 +2,7 @@ import os
 from google.adk.agents import Agent
 from google.adk.sessions import InMemorySessionService
 from toolbox_core import ToolboxSyncClient
-from loan import loan_approval_agent
+from .loan import loan_approval_agent
 
 # Configure short-term session to use the in-memory service
 session_service = InMemorySessionService()
