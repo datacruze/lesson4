@@ -1,0 +1,28 @@
+msg-001-1,Could you please provide your customer ID so I can look up the balance for your vacation account?
+msg-002-1,Could you please clarify whether you are asking about your deposit account balance or your loan balance?
+msg-002-2,Could you please provide your customer ID so I can look up the balance for your primary account?
+msg-003-1,"Could you please provide your customer ID and the type of account you would like to check (for example, ""primary"" or ""vacation"")?"
+msg-004-1,"Could you please clarify whether you are referring to a loan payment or a transaction on a deposit account (such as your primary checking or savings account)? If it's for a loan, please let me know which loan account you are inquiring about."
+msg-005-1,"I don't have access to your transaction history or specific payment details to see how much was paid to a hotel. I can only assist with checking deposit account balances or verifying if your combined deposit balances meet a minimum threshold.
+
+If you would like to check the current balance of your ""vacation"" account (or any other account), please provide your customer ID, and I would be happy to look that up for you."
+msg-006-1,"I'm sorry, but I do not have the ability to process deposits or transfer funds into your account. My capabilities are limited to checking account balances and verifying whether your combined deposit balances meet a minimum threshold. 
+
+If you would like to check the current balance of your vacation account, please provide your customer ID, and I would be happy to look that up for you."
+msg-007-1,"To check if you have enough funds available, could you please provide your customer ID and specify which account (such as your ""primary"" or ""vacation"" account) you would like to check? Alternatively, if you would like me to verify whether your combined deposit balances exceed $100, please let me know your customer ID."
+msg-007-2,"Could you please clarify whether you are asking to check if you have $10,000 available in your deposit accounts, or if you are inquiring about taking out a $10,000 loan? 
+
+Additionally, please provide your customer ID and specify which account (e.g., primary or vacation) or loan you are referring to so I can assist you further."
+msg-008-1,I will transfer your request to apply for a $700 loan to the loan approval agent (`loan_approval_agent`) to assist you with your application.
+msg-008-2,"To assist you with applying for an auto loan for your vehicle purchase, I will transfer your request to the loan approval agent (`loan_approval_agent`)."
+msg-009-1,"Congratulations on taking the step toward buying a new home! 
+
+Could you please clarify how I can assist you today? For example, are you looking to check your current deposit account balances (such as for a down payment), or are you inquiring about loan and mortgage details?"
+msg-010-1,"I will transfer your request to our **loan approval agent** (`loan_approval_agent`) to determine whether you can be approved for a $10,000 auto loan. Please hold on while they assist you with your application."
+msg-011-1,Could you please provide your customer ID so I can look up your auto loan details and find your next payment due date?
+msg-012-1,"You currently owe $10,159.25 on your personal loan."
+msg-013-1,Could you please provide your customer ID so I can look up your loan details?
+msg-014-1,"To help you with a summary of your deposit accounts, could you please provide your customer ID and let me know which account type(s) (such as ""primary"" or ""vacation"") you would like to check?"
+msg-015-1,"To assist you with your deposit accounts, could you please provide your **customer ID** and the specific **account type** (such as ""primary"" or ""vacation"") you would like to check?
+
+Please note that as a deposit account assistant, I can check balances for your specific deposit accounts or verify if your combined deposit balance meets a certain threshold. For inquiries regarding loans, you may need to speak with a loan specialist or account manager."
