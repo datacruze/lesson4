@@ -1,6 +1,6 @@
 {
   "name": "Deposit Account Agent",
-  "description": "Retrieves individual deposit account balances and checks total balances against a threshold.",
+  "description": "Lists deposit accounts, retrieves balances and transactions, and checks deposit thresholds.",
   "url": "http://localhost:8000/a2a/deposit",
   "version": "1.0.0",
   "defaultInputModes": ["text/plain"],
@@ -10,6 +10,20 @@
     "functions": true
   },
   "skills": [
+    {
+      "id": "list-accounts",
+      "name": "List accounts",
+      "description": "Lists a customer's deposit accounts and individual balances.",
+      "tags": ["deposit", "accounts"],
+      "examples": ["Which deposit accounts do I have?"]
+    },
+    {
+      "id": "get-account-transactions",
+      "name": "Get account transactions",
+      "description": "Looks up transactions on a named account, optionally filtered by description.",
+      "tags": ["deposit", "transactions", "payments"],
+      "examples": ["How much did I pay the hotel on vacation?"]
+    },
     {
       "id": "get-account-balance",
       "name": "Get account balance",

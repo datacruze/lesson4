@@ -7,6 +7,43 @@ sources:
     user: ${MYSQL_USER}
     password: ${MYSQL_PASSWORD}
 tools:
+  list-accounts:
+    kind: mysql-sql
+    source: deposit
+    description: List one customer's deposit account types and individual balances.
+    statement: |
+      SELECT account_type, balance
+      FROM accounts
+      WHERE customer_id = ?
+      ORDER BY account_type, id
+    parameters:
+      - name: customer_id
+        type: integer
+        description: ID of the customer whose accounts to list.
+
+  get-account-transactions:
+    kind: mysql-sql
+    source: deposit
+    description: Find transactions on a customer's named deposit account, newest first.
+    statement: |
+      SELECT t.transaction_date, t.description, t.amount
+      FROM transactions AS t
+      JOIN accounts AS a ON a.id = t.account_id
+      WHERE a.customer_id = ?
+        AND a.account_type = ?
+        AND INSTR(LOWER(t.description), LOWER(?)) > 0
+      ORDER BY t.transaction_date DESC, t.id DESC
+    parameters:
+      - name: customer_id
+        type: integer
+        description: ID of the customer who owns the account.
+      - name: account_type
+        type: string
+        description: Named account type, such as primary or vacation.
+      - name: description_filter
+        type: string
+        description: Case-insensitive text to match, such as hotel. Pass an empty string for all transactions.
+
   get-account-balance:
     kind: mysql-sql
     source: deposit

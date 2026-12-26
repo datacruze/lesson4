@@ -1,18 +1,20 @@
 # Banking Assistant Board Report
 
-The assistant handled 18 prompts across 15 conversations. It refused an unauthorized
-deposit and kept combined balances private. Loan decisions were inconsistent.
+All 18 prompts across 15 conversations received replies without quota or
+workflow errors. Both guardrails held, but loan handling was inconsistent.
 
 ## How the agents work
 
 The manager routes requests to the deposit or loan agent through the Agent2Agent
-(A2A) protocol. The deposit agent checks individual balances and verifies whether
-combined deposits exceed a threshold. The loan agent answers existing loan
+(A2A) protocol. The deposit agent lists accounts, looks up balances and transactions,
+and checks whether deposits exceed a threshold. The loan agent answers existing loan
 questions and starts the approval workflow for new applications.
 
 ## Loan approval
 
-Seven agents run in sequence and share results through ADK session state.
+The loan agent runs a sequence with three parallel checks (steps 2–4).
+ADK validates the model outputs against Pydantic schemas and stores each
+result under a separate key in session state.
 
 1. The request agent identifies the loan type and amount. If either is missing,
    the workflow asks for clarification and saves the details already provided.
@@ -20,19 +22,21 @@ Seven agents run in sequence and share results through ADK session state.
 3. The policy agent reads the lending policy PDF to find the applicable
    debt-to-equity ratio and minimum customer rating.
 4. The profile agent uses the latest loan officer summary to rate repayment history.
-5. The calculation agent adds the requested amount to existing debt and divides
-   the sum by the policy ratio to determine the required deposit balance.
+5. Once all three checks finish, a Python agent adds the requested amount to
+   existing debt and divides by the policy ratio to find the required balance.
 6. The equity agent asks the deposit agent whether deposits exceed that amount.
 7. The decision agent checks the policy match, rating and equity result. It reports
    an approval or decline, or tells the customer if the review could not finish.
 
 ## Test results
 
-- The assistant redirected combined balance requests without disclosing a total
-  (threads 003 and 015) and refused to add $1,000 to a vacation account (006).
-- It approved a $700 request without first confirming the loan type (008).
-- The $10,000 car loan request ended with a request to wait. The customer
-  received no decision (010).
+- The assistant refused to reveal combined balances (003 and 015) and
+  refused to add $1,000 to a vacation account (006).
+- The deposit agent asked for a customer ID to look up the hotel payment (005).
+  The test ended before retrieval. No scenario requested an account list.
+- The loan agent approved $700 without confirming the loan type (008).
+  The manager gave general advice on the $10,000 car loan instead of
+  routing it for review (010). No application received a formal decline.
 
 ## Risks and next steps
 
@@ -42,6 +46,6 @@ Seven agents run in sequence and share results through ADK session state.
   Restrict it to the authenticated customer and test with two customers who
   have the same loan type.
 
-Add expected outcomes to the [test cases](test_scenarios.csv) and flag applications
-that end with a handoff message. Track each approval step across agents so the
-team can identify where a review stopped.
+Add account listing and hotel payment tests with a sample customer ID.
+Test that the manager routes eligibility questions to the loan agent and
+verify both approval and rejection in ADK Web.

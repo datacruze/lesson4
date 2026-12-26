@@ -22,6 +22,8 @@ toolbox_url = os.environ.get(
 print(f"Connecting to Toolbox at {toolbox_url}")
 db_client = ToolboxSyncClient( toolbox_url )
 tools = [
+  db_client.load_tool("list-accounts"),
+  db_client.load_tool("get-account-transactions"),
   db_client.load_tool("get-account-balance"),
   db_client.load_tool("check-minimum-balance"),
 ]

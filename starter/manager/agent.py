@@ -18,7 +18,7 @@ tools = []
 
 deposit_agent = RemoteA2aAgent(
   name="deposit_agent",
-  description="Answers questions about deposit account balances.",
+  description="Lists deposit accounts and looks up individual balances and transactions.",
   agent_card=(
     f"http://localhost:8000/a2a/deposit{AGENT_CARD_WELL_KNOWN_PATH}"
   ),

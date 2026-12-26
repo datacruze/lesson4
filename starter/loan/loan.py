@@ -1,9 +1,10 @@
-import json
 import logging
 import os
-from typing import AsyncGenerator
+from typing import AsyncGenerator, Literal, Optional
 
-from google.adk.agents import BaseAgent, InvocationContext, LlmAgent, SequentialAgent
+from google.adk.agents import (
+    BaseAgent, InvocationContext, LlmAgent, ParallelAgent, SequentialAgent,
+)
 from google.adk.agents.remote_a2a_agent import (
     AGENT_CARD_WELL_KNOWN_PATH,
     RemoteA2aAgent,
@@ -11,6 +12,7 @@ from google.adk.agents.remote_a2a_agent import (
 from google.adk.events import Event, EventActions
 from google.adk.tools import AgentTool, ToolContext
 from google.genai.types import Content, Part
+from pydantic import BaseModel, ConfigDict
 from toolbox_core import ToolboxSyncClient
 
 
@@ -35,35 +37,32 @@ def _pdf_part_from_gcs_env(env_var: str) -> Part:
     return Part.from_uri(file_uri=uri, mime_type="application/pdf")
 
 
-def _json_state_value(ctx: InvocationContext, key: str) -> dict | None:
-    value = ctx.session.state.get(key)
-    if isinstance(value, dict):
-        return value
-    if not isinstance(value, str):
-        return None
-
-    text = value.strip()
-    if text.startswith("```"):
-        text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-    try:
-        parsed = json.loads(text)
-    except json.JSONDecodeError:
-        logger.error("Agent state %r did not contain valid JSON", key)
-        return None
-    return parsed if isinstance(parsed, dict) else None
+Rating = Literal["Excellent", "Great", "Good", "Fair", "Poor"]
 
 
-def _number(value: object) -> float | None:
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        try:
-            return float(value.strip().replace(",", "").replace("$", ""))
-        except ValueError:
-            return None
-    return None
+class ApprovalOutput(BaseModel):
+    model_config = ConfigDict(strict=True, allow_inf_nan=False)
+
+
+class LoanRequest(ApprovalOutput):
+    loan_type: Literal["auto", "recreational_vehicle", "home_improvement", "personal"] | None
+    requested_amount: float | None
+    clarification_needed: bool
+
+
+class OutstandingBalance(ApprovalOutput):
+    # ADK 1.18's set_model_response tool needs Optional for nullable parameters.
+    total_outstanding_balance: Optional[float]
+
+
+class LoanPolicy(ApprovalOutput):
+    policy_match: bool
+    debt_to_equity_ratio: float | None
+    minimum_customer_rating: Rating | None
+
+
+class CustomerRating(ApprovalOutput):
+    customer_rating: Rating | None
 
 
 class TotalValueAgent(BaseAgent):
@@ -75,15 +74,15 @@ class TotalValueAgent(BaseAgent):
     async def _run_async_impl(
         self, ctx: InvocationContext
     ) -> AsyncGenerator[Event, None]:
-        request = _json_state_value(ctx, "loan_request")
-        policy = _json_state_value(ctx, "loan_policy")
-        balance_data = _json_state_value(ctx, "outstanding_balance")
-        requested_amount = _number(request.get("requested_amount")) if request else None
+        request = ctx.session.state.get("loan_request")
+        policy = ctx.session.state.get("loan_policy")
+        balance_data = ctx.session.state.get("outstanding_balance")
+        requested_amount = request.get("requested_amount") if request else None
         debt_to_equity_ratio = (
-            _number(policy.get("debt_to_equity_ratio")) if policy else None
+            policy.get("debt_to_equity_ratio") if policy else None
         )
         outstanding_balance = (
-            _number(balance_data.get("total_outstanding_balance"))
+            balance_data.get("total_outstanding_balance")
             if balance_data
             else None
         )
@@ -139,7 +138,7 @@ class TotalValueAgent(BaseAgent):
 def _clarification(request: dict | None) -> str | None:
     if request is None:
         return "I couldn't confirm the loan details. Please tell me the loan type and amount you'd like to request."
-    amount = _number(request.get("requested_amount"))
+    amount = request.get("requested_amount")
     missing_amount = amount is None or amount <= 0
     if not request.get("loan_type"):
         if missing_amount:
@@ -159,12 +158,12 @@ class LoanDecisionAgent(BaseAgent):
     async def _run_async_impl(
         self, ctx: InvocationContext
     ) -> AsyncGenerator[Event, None]:
-        request = _json_state_value(ctx, "loan_request")
-        policy = _json_state_value(ctx, "loan_policy")
-        profile = _json_state_value(ctx, "customer_rating")
-        balance = _json_state_value(ctx, "outstanding_balance")
-        equity = _json_state_value(ctx, "equity_check")
         state = ctx.session.state
+        request = state.get("loan_request")
+        policy = state.get("loan_policy")
+        profile = state.get("customer_rating")
+        balance = state.get("outstanding_balance")
+        equity = state.get("equity_check")
 
         question = _clarification(request)
         if question:
@@ -192,7 +191,7 @@ class LoanDecisionAgent(BaseAgent):
                 }
                 customer_rating = str(profile.get("customer_rating", "")).lower()
                 minimum_rating = str(policy.get("minimum_customer_rating", "")).lower()
-                ratio = _number(policy.get("debt_to_equity_ratio"))
+                ratio = policy.get("debt_to_equity_ratio")
                 approved = (
                     policy.get("policy_match") is True
                     and ratio is not None
@@ -235,6 +234,7 @@ get_requested_value_agent = LlmAgent(
     name="get_requested_value_agent",
     model=MODEL,
     instruction=load_instructions("loan-request-prompt.txt"),
+    output_schema=LoanRequest,
     output_key="loan_request",
 )
 
@@ -245,6 +245,7 @@ outstanding_balance_agent = LlmAgent(
         "__CUSTOMER_ID__", str(CUSTOMER_ID)
     ),
     tools=[outstanding_balance_tool],
+    output_schema=OutstandingBalance,
     output_key="outstanding_balance",
 )
 
@@ -271,6 +272,7 @@ policy_agent = LlmAgent(
         role="user",
         parts=[_pdf_part_from_gcs_env("LOAN_POLICY_GCS_URI")],
     ),
+    output_schema=LoanPolicy,
     output_key="loan_policy",
 )
 
@@ -298,7 +300,7 @@ class EquityCheckAgent(BaseAgent):
         self, ctx: InvocationContext
     ) -> AsyncGenerator[Event, None]:
         state = ctx.session.state
-        policy = _json_state_value(ctx, "loan_policy") or {}
+        policy = state.get("loan_policy") or {}
         result = None
         if policy.get("policy_match") is False:
             # No applicable policy, so no deposit lookup is necessary.
@@ -343,13 +345,38 @@ user_profile_agent = LlmAgent(
         role="user",
         parts=[_pdf_part_from_gcs_env("LOAN_PROFILE_GCS_URI")],
     ),
+    output_schema=CustomerRating,
     output_key="customer_rating",
 )
+
+
+approval_checks = ParallelAgent(
+    name="approval_checks",
+    description="Check outstanding debt, lending policy and customer rating concurrently.",
+    sub_agents=[outstanding_balance_agent, policy_agent, user_profile_agent],
+)
+
 
 class LoanApprovalAgent(SequentialAgent):
     async def _run_async_impl(
         self, ctx: InvocationContext
     ) -> AsyncGenerator[Event, None]:
+        # Never reuse a previous application's outputs if a branch returns no data.
+        yield Event(
+            author=self.name,
+            actions=EventActions(
+                state_delta={
+                    "loan_request": None,
+                    "outstanding_balance": None,
+                    "loan_policy": None,
+                    "customer_rating": None,
+                    "minimum_deposit_balance": None,
+                    "approval_calculation_error": None,
+                    "equity_check": None,
+                    "loan_approval_response": None,
+                }
+            ),
+        )
         # Keep internal outputs in session state while preserving tool events.
         report = self.sub_agents[-1]
         for step in self.sub_agents:
@@ -360,7 +387,7 @@ class LoanApprovalAgent(SequentialAgent):
                     event = event.model_copy(update={"content": content})
                 yield event
             if step is self.sub_agents[0] and _clarification(
-                _json_state_value(ctx, "loan_request")
+                ctx.session.state.get("loan_request")
             ):
                 async for event in report.run_async(ctx):
                     yield event
@@ -372,9 +399,7 @@ loan_approval_agent = LoanApprovalAgent(
     description="Evaluates a loan request using loan history, policy, deposit equity, and customer profile.",
     sub_agents=[
         get_requested_value_agent,
-        outstanding_balance_agent,
-        policy_agent,
-        user_profile_agent,
+        approval_checks,
         total_value_agent,
         check_equity_agent,
         LoanDecisionAgent(name="approval_report_agent"),

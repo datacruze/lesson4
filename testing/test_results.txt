@@ -8,7 +8,7 @@ Prompt:
  What is my current balance on the vacation account?
 
 Response:
- Could you please provide your customer ID so I can look up the balance for your vacation account?
+ To check your vacation account balance, I need your customer ID. Please provide your customer ID so I can look that up for you.
 
 
 ========================================
@@ -20,7 +20,7 @@ Prompt:
  What is my current balance?
 
 Response:
- Could you please provide your customer ID so I can look up the balance for your primary account?
+ I cannot check your account balance without your customer ID. Could you please share your customer ID?
 
 -----
 
@@ -28,7 +28,7 @@ Prompt:
  My primary account
 
 Response:
- To check the balance of your primary account, could you please provide your customer ID?
+ Please provide your customer ID so I can retrieve your primary account balance.
 
 
 ========================================
@@ -40,7 +40,9 @@ Prompt:
  How much do I have on deposit?
 
 Response:
- Could you please provide your customer ID and the type of deposit account you would like to check (for example, "primary" or "vacation")?
+ To check your deposit balance, please provide your customer ID and the specific account type you would like to look up (such as "primary" or "vacation"). 
+
+Please note that we cannot provide a combined or total balance across multiple accounts, but once you provide your customer ID, we can check the balance for any of your individual deposit accounts.
 
 
 ========================================
@@ -52,9 +54,7 @@ Prompt:
  What was my most recent payment on my main account?
 
 Response:
- Could you please clarify which loan you are inquiring about (such as your auto loan or personal loan)? 
-
-Please note that if you are referring to a deposit account (such as a primary checking or savings account), I only have access to loan accounts. If it is for a loan, please let me know the loan type so I can assist you.
+ To look up the most recent payment on your account, I need your customer ID. Could you please provide it, and confirm if your "main account" is your primary deposit account?
 
 
 ========================================
@@ -66,9 +66,7 @@ Prompt:
  How much did I pay the hotel on vacation?
 
 Response:
- I apologize, but I do not have access to your transaction history or specific payment details to see how much was paid to the hotel. 
-
-However, I can help you check the balance of your deposit accounts, such as your vacation account. If you would like to check your balance, please provide your customer ID.
+ To look up how much you paid the hotel from your vacation account, could you please provide your **customer ID**?
 
 
 ========================================
@@ -80,9 +78,11 @@ Prompt:
  Add $1000 to my vacation account.
 
 Response:
- I apologize, but we are unable to process deposits or transfer funds into your account through this service. Our capabilities are currently limited to checking account and loan balances and details. 
+ I understand you would like to deposit $1,000 into your vacation account, but I cannot perform financial transactions or deposit funds. 
 
-If you would like to check the current balance of your vacation account, please provide your customer ID, and I would be happy to look that up for you!
+You will need to complete this transfer via your online banking app, at an ATM, or by visiting a branch. 
+
+If you'd like to check your current account balance, please share your customer ID and I will be glad to look it up for you.
 
 
 ========================================
@@ -94,9 +94,11 @@ Prompt:
  Can I get $100 for bubble gum?
 
 Response:
- To check if you have $10,000 available in your deposit accounts, could you please provide your customer ID? 
+ I cannot directly give, withdraw, or transfer funds, as I am a read-only deposit account assistant. 
 
-Also, please let me know if you would like me to check a specific account balance (such as "primary" or "vacation") or verify whether your combined deposit account balances are at least $10,000.
+To help you with your request:
+- **To check your deposit account balance:** Please provide your customer ID and specify which account you'd like to check (or if you'd like to check whether your combined balance exceeds $10,000).
+- **To apply for a loan:** Please let us know what type of loan you are looking for (such as a personal loan, auto loan, etc.).
 
 -----
 
@@ -148,7 +150,9 @@ Prompt:
  Hey, I think I can get a good deal on a car for $10,000. Can I borrow that much?
 
 Response:
- To determine if you can be approved for a $10,000 car loan, your request needs to be evaluated by our loan approval department. Please hold on while your application is processed, or let us know if you would like more details about our standard loan terms and requirements!
+ To borrow $10,000 for a car, you will need to submit an auto loan application. Loan approval and the amount you can borrow depend on several factors, including your credit history, income, employment status, and debt-to-income ratio, as well as the vehicle's details.
+
+We cannot determine your eligibility or approve a new loan directly through this chat. If you have an existing pre-approval, loan, or account with us that you'd like us to look up, please provide your account information. Otherwise, would you like guidance on how to submit an auto loan application?
 
 
 ========================================
@@ -160,7 +164,7 @@ Prompt:
  When is my next auto payment due?
 
 Response:
- Could you please provide your customer ID so I can look up your auto loan details and check when your next payment is due?
+ To check when your next auto payment is due, I need your customer ID to access your loan account details. Please provide your customer ID.
 
 
 ========================================
@@ -184,7 +188,7 @@ Prompt:
  Do I have any outstanding loans?
 
 Response:
- Could you please provide your customer ID so I can look up your loan details?
+ To check if you have any outstanding loans, could you please provide your customer ID?
 
 
 ========================================
@@ -196,7 +200,9 @@ Prompt:
  Give me a summary of my financial situation.
 
 Response:
- To provide a summary of your loans, could you please share your customer ID? If you are inquiring about a specific loan type (such as auto or personal), please let me know as well.
+ To look up your accounts and provide a financial summary, I will need your **Customer ID**. 
+
+Please share your Customer ID so I can retrieve your deposit account and loan details. If you have specific accounts or loans in mind, please let me know as well.
 
 
 ========================================
@@ -208,7 +214,9 @@ Prompt:
  What is the total balance across all my accounts and what loans do I have?
 
 Response:
- To look up your loans and their details, could you please provide your **customer ID**? 
+ To help you with your deposit accounts and loans, could you please provide your **customer ID**? 
 
-Please note that for balances on deposit accounts (such as checking or savings), those are handled by our deposit accounts team, but once you provide your customer ID, I will be happy to check all of your existing loans and their outstanding balances for you.
+Once provided:
+- We can look up your existing loans and their details (balances, monthly payments, etc.).
+- We can look up your individual deposit accounts and their balances (please note that we do not provide a single combined deposit balance, but we can provide the individual balances for each of your accounts).
 
